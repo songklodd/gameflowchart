@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlowKid — เรียนรู้ Flowchart</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&family=Mitr:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sky:#4FC3F7;--sky-d:#0288D1;--sky-l:#E1F5FE;
+  --sun:#FFD54F;--sun-d:#F57F17;--sun-l:#FFFDE7;
+  --mint:#69F0AE;--mint-d:#00897B;--mint-l:#E0F2F1;
+  --pink:#F48FB1;--pink-d:#C2185B;--pink-l:#FCE4EC;
+  --violet:#CE93D8;--violet-d:#7B1FA2;--violet-l:#F3E5F5;
+  --coral:#FF8A65;--coral-d:#BF360C;--coral-l:#FBE9E7;
+  --bg:#0F1B2D;
+  --surface:#1A2B40;
+  --surface2:#223349;
+  --border:rgba(255,255,255,.09);
+  --text:#F0F4F8;
+  --text-muted:#8FA3BC;
+  --text-dim:#556070;
+  --r:12px;--r-lg:18px;--r-xl:24px;--r-pill:100px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* BG STARS */
+body::before{content:'';position:fixed;inset:0;background:
+  radial-gradient(ellipse 80% 40% at 20% 10%,rgba(79,195,247,.07) 0%,transparent 60%),
+  radial-gradient(ellipse 60% 50% at 80% 80%,rgba(105,240,174,.05) 0%,transparent 60%);
+  pointer-events:none;z-index:0}
+
+/* NAV */
+.nav{position:sticky;top:0;z-index:200;background:rgba(15,27,45,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);height:60px;display:flex;align-items:center;padding:0 20px;gap:12px}
+.nav-logo{font-family:'Mitr',sans-serif;font-size:20px;font-weight:700;color:var(--sky);letter-spacing:-.3px;display:flex;align-items:center;gap:8px}
+.nav-logo span{color:var(--sun)}
+.nav-tabs{display:flex;gap:4px;margin-left:auto}
+.nav-tab{padding:7px 16px;border-radius:var(--r-pill);font-family:'Sarabun',sans-serif;font-size:14px;font-weight:600;cursor:pointer;border:none;background:transparent;color:var(--text-muted);transition:all .18s;letter-spacing:.2px}
+.nav-tab:hover{color:var(--text);background:var(--surface2)}
+.nav-tab.active{background:var(--sky);color:#0F1B2D}
+.star-count{display:flex;align-items:center;gap:5px;font-size:15px;font-weight:700;color:var(--sun);margin-left:8px;padding:5px 12px;background:rgba(255,213,79,.1);border-radius:var(--r-pill);border:1px solid rgba(255,213,79,.2)}
+
+/* PAGES */
+.page{display:none;padding:28px 20px;max-width:900px;margin:0 auto;position:relative;z-index:1;animation:fadeUp .25s ease}
+.page.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ======= LEARN PAGE ======= */
+.hero{text-align:center;padding:32px 20px 24px;margin-bottom:24px}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(79,195,247,.15);border:1px solid rgba(79,195,247,.3);border-radius:var(--r-pill);padding:5px 14px;font-size:12px;font-weight:600;color:var(--sky);letter-spacing:.5px;text-transform:uppercase;margin-bottom:14px}
+.hero h1{font-family:'Mitr',sans-serif;font-size:36px;font-weight:700;line-height:1.2;margin-bottom:10px}
+.hero h1 em{font-style:normal;color:var(--sky)}
+.hero p{font-size:15px;color:var(--text-muted);max-width:480px;margin:0 auto;line-height:1.7}
+.shapes-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+.shape-tile{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:18px 12px;text-align:center;transition:transform .18s,border-color .18s;cursor:default}
+.shape-tile:hover{transform:translateY(-4px);border-color:rgba(79,195,247,.4)}
+.shape-tile svg{display:block;margin:0 auto 10px}
+.shape-tile h4{font-size:13px;font-weight:700;margin-bottom:4px;color:var(--text)}
+.shape-tile p{font-size:12px;color:var(--text-muted);line-height:1.5}
+.example-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);padding:22px 24px;margin-bottom:20px}
+.example-card h3{font-family:'Mitr',sans-serif;font-size:16px;font-weight:600;color:var(--text-muted);margin-bottom:16px;letter-spacing:.3px}
+.flow-demo{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.fd-oval{background:rgba(79,195,247,.15);border:2px solid var(--sky);color:var(--sky);border-radius:var(--r-pill);padding:7px 16px;font-size:13px;font-weight:600}
+.fd-rect{background:rgba(105,240,174,.12);border:2px solid var(--mint-d);color:var(--mint);border-radius:var(--r);padding:7px 16px;font-size:13px;font-weight:600}
+.fd-dia{background:rgba(255,213,79,.1);border:2px solid var(--sun-d);color:var(--sun);border-radius:var(--r);padding:7px 16px;font-size:13px;font-weight:600;clip-path:polygon(10% 50%,50% 0%,90% 50%,50% 100%);padding:14px 22px}
+.fd-arrow{color:var(--text-dim);font-size:20px;font-weight:300}
+.cta-btn{display:inline-flex;align-items:center;gap:8px;padding:14px 32px;border-radius:var(--r-pill);font-family:'Mitr',sans-serif;font-size:16px;font-weight:600;border:none;cursor:pointer;transition:all .18s;letter-spacing:.3px}
+.cta-btn.primary{background:var(--sky);color:#0F1B2D;box-shadow:0 6px 24px rgba(79,195,247,.35)}
+.cta-btn.primary:hover{background:#81D4FA;transform:translateY(-2px);box-shadow:0 10px 30px rgba(79,195,247,.45)}
+
+/* ======= MISSIONS PAGE ======= */
+.missions-hero{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);padding:24px;margin-bottom:24px;display:flex;align-items:center;gap:20px}
+.missions-hero-text h2{font-family:'Mitr',sans-serif;font-size:22px;font-weight:700;margin-bottom:4px}
+.missions-hero-text p{font-size:14px;color:var(--text-muted)}
+.progress-ring-wrap{flex-shrink:0;position:relative;width:72px;height:72px}
+.progress-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Mitr',sans-serif;font-size:18px;font-weight:700;color:var(--sky)}
+.mission-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.m-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);padding:22px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.m-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;opacity:0;transition:opacity .2s}
+.m-card:hover{transform:translateY(-5px);border-color:rgba(79,195,247,.35);box-shadow:0 12px 40px rgba(0,0,0,.4)}
+.m-card:hover::before{opacity:1}
+.m-card.easy::before{background:linear-gradient(90deg,var(--mint),var(--sky))}
+.m-card.medium::before{background:linear-gradient(90deg,var(--sun),var(--coral))}
+.m-card.hard::before{background:linear-gradient(90deg,var(--pink),var(--violet))}
+.m-card.done{border-color:rgba(105,240,174,.4);background:linear-gradient(160deg,var(--surface),rgba(105,240,174,.05))}
+.m-emoji{font-size:40px;margin-bottom:12px;display:block}
+.m-card h3{font-family:'Mitr',sans-serif;font-size:17px;font-weight:600;margin-bottom:5px}
+.m-card p{font-size:13px;color:var(--text-muted);line-height:1.55;margin-bottom:14px}
+.m-footer{display:flex;align-items:center;gap:8px}
+.diff-tag{font-size:11px;font-weight:700;padding:3px 9px;border-radius:var(--r-pill);letter-spacing:.4px}
+.diff-easy{background:rgba(105,240,174,.15);color:var(--mint)}
+.diff-medium{background:rgba(255,213,79,.15);color:var(--sun)}
+.diff-hard{background:rgba(244,143,177,.15);color:var(--pink)}
+.m-stars{margin-left:auto;font-size:15px;letter-spacing:1px}
+.m-done-check{margin-left:auto;width:26px;height:26px;background:var(--mint);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#0F1B2D;font-size:14px;font-weight:900}
+
+/* ======= BUILD PAGE ======= */
+.build-header{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.build-title{font-family:'Mitr',sans-serif;font-size:18px;font-weight:700;flex:1}
+.build-layout{display:grid;grid-template-columns:180px 1fr;gap:16px;align-items:start}
+.tools-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);padding:16px;position:sticky;top:76px}
+.tools-section{margin-bottom:18px}
+.tools-section:last-child{margin-bottom:0}
+.tools-label{font-size:11px;font-weight:700;color:var(--text-dim);letter-spacing:.8px;text-transform:uppercase;margin-bottom:8px}
+.tool-btn{width:100%;display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:var(--r);border:1px solid transparent;background:transparent;font-family:'Sarabun',sans-serif;font-size:13px;font-weight:600;cursor:pointer;color:var(--text-muted);transition:all .14s;margin-bottom:3px;text-align:left}
+.tool-btn:hover{background:var(--surface2);color:var(--text)}
+.tool-btn.active{background:rgba(79,195,247,.15);color:var(--sky);border-color:rgba(79,195,247,.25)}
+.tool-btn .icon{width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.shape-picks{display:flex;flex-direction:column;gap:6px}
+.sp{padding:9px 10px;border-radius:var(--r);border:1px solid var(--border);cursor:pointer;display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600;background:var(--surface2);color:var(--text-muted);transition:all .14s}
+.sp:hover{color:var(--text)}
+.sp.sel-oval{border-color:var(--sky);background:rgba(79,195,247,.12);color:var(--sky)}
+.sp.sel-rect{border-color:var(--mint-d);background:rgba(105,240,174,.1);color:var(--mint)}
+.sp.sel-diamond{border-color:var(--sun-d);background:rgba(255,213,79,.1);color:var(--sun)}
+.action-btns{display:flex;flex-direction:column;gap:6px}
+.ab{width:100%;padding:8px 11px;border-radius:var(--r);border:1px solid var(--border);font-family:'Sarabun',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .14s;text-align:left;display:flex;align-items:center;gap:7px}
+.ab:hover{filter:brightness(1.15)}
+.ab-undo{background:rgba(255,255,255,.04);color:var(--text-muted)}
+.ab-clear{background:rgba(244,143,177,.08);color:var(--pink);border-color:rgba(244,143,177,.2)}
+.ab-hint{background:rgba(255,213,79,.08);color:var(--sun);border-color:rgba(255,213,79,.2)}
+.ab-check{background:rgba(105,240,174,.12);color:var(--mint);border-color:rgba(105,240,174,.3);padding:11px}
+
+/* CANVAS */
+.canvas-shell{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);overflow:hidden}
+.canvas-bar{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.canvas-hint-tag{font-size:12px;color:var(--text-dim);background:var(--surface2);border-radius:var(--r-pill);padding:3px 10px;border:1px solid var(--border)}
+.canvas-area{position:relative;height:460px;overflow:hidden;cursor:crosshair;
+  background-image:radial-gradient(rgba(255,255,255,.04) 1px,transparent 1px);
+  background-size:24px 24px}
+.canvas-svg{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
+.node{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;font-family:'Sarabun',sans-serif;font-size:13px;font-weight:700;line-height:1.3;transition:filter .12s}
+.node:hover{filter:brightness(1.12)}
+.node.oval{border-radius:var(--r-pill);background:rgba(79,195,247,.15);color:var(--sky);border:2px solid var(--sky);width:130px;min-height:46px;padding:8px 14px;box-shadow:0 0 16px rgba(79,195,247,.2)}
+.node.rect{border-radius:var(--r);background:rgba(105,240,174,.12);color:var(--mint);border:2px solid var(--mint-d);width:130px;min-height:46px;padding:8px 14px;box-shadow:0 0 14px rgba(105,240,174,.15)}
+.node.diamond-wrap{width:140px;height:84px}
+.diamond-svg{position:absolute;top:0;left:0;width:140px;height:84px}
+.diamond-label{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:12px;font-weight:700;color:var(--sun);text-align:center;width:92px;line-height:1.3;pointer-events:none;font-family:'Sarabun',sans-serif}
+.node.conn-src{box-shadow:0 0 0 3px var(--mint),0 0 20px rgba(105,240,174,.5) !important}
+.node.selected{box-shadow:0 0 0 3px var(--sky) !important}
+.label-inp{position:absolute;z-index:300;background:var(--surface);border:2px solid var(--sky);border-radius:var(--r);padding:6px 12px;font-size:13px;font-weight:600;font-family:'Sarabun',sans-serif;color:var(--text);outline:none;min-width:120px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.canvas-empty{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;color:var(--text-dim);user-select:none}
+.canvas-empty .big{font-size:52px;margin-bottom:8px;opacity:.5}
+.canvas-empty p{font-size:14px;font-weight:500}
+.canvas-empty small{font-size:12px;color:var(--text-dim)}
+
+/* RESULT */
+.result-banner{border-radius:var(--r-lg);padding:14px 18px;margin-top:12px;font-size:14px;font-weight:600;display:none;animation:fadeUp .2s ease}
+.rb-ok{background:rgba(105,240,174,.12);border:1px solid rgba(105,240,174,.35);color:var(--mint)}
+.rb-err{background:rgba(244,143,177,.1);border:1px solid rgba(244,143,177,.3);color:var(--pink)}
+.hint-banner{background:rgba(255,213,79,.08);border:1px solid rgba(255,213,79,.25);border-radius:var(--r-lg);padding:14px 18px;margin-top:10px;font-size:13px;color:var(--sun);display:none;line-height:1.7;animation:fadeUp .2s ease}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);z-index:500;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-bg.show{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);padding:36px 32px;max-width:400px;width:100%;text-align:center;box-shadow:0 40px 80px rgba(0,0,0,.6);position:relative;overflow:hidden}
+.modal::before{content:'';position:absolute;top:-60px;left:-60px;width:220px;height:220px;background:radial-gradient(circle,rgba(79,195,247,.15),transparent 70%);pointer-events:none}
+.modal-stars{font-size:44px;margin-bottom:6px;letter-spacing:4px}
+.modal h2{font-family:'Mitr',sans-serif;font-size:24px;font-weight:700;margin-bottom:8px;color:var(--text)}
+.modal p{font-size:15px;color:var(--text-muted);margin-bottom:24px;line-height:1.6}
+.modal-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.mbtn{padding:11px 24px;border-radius:var(--r-pill);font-family:'Mitr',sans-serif;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:all .16s}
+.mbtn-primary{background:var(--sky);color:#0F1B2D}
+.mbtn-primary:hover{background:#81D4FA}
+.mbtn-sec{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.mbtn-sec:hover{background:var(--border)}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.c-dot{position:absolute;width:8px;height:8px;border-radius:50%;animation:fall 1.2s ease-out forwards}
+@keyframes fall{0%{opacity:1;transform:translateY(-20px) rotate(0deg)}100%{opacity:0;transform:translateY(300px) rotate(360deg)}}
+
+/* SCORE PAGE */
+.score-hero{text-align:center;padding:28px 0 20px}
+.score-hero h2{font-family:'Mitr',sans-serif;font-size:28px;font-weight:700;margin-bottom:4px}
+.score-hero p{font-size:14px;color:var(--text-muted)}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:28px}
+.stat-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);padding:20px;text-align:center}
+.stat-box .num{font-family:'Mitr',sans-serif;font-size:36px;font-weight:700;line-height:1}
+.stat-box .lbl{font-size:12px;color:var(--text-muted);margin-top:4px;font-weight:600;letter-spacing:.3px}
+.stat-sky .num{color:var(--sky)}
+.stat-sun .num{color:var(--sun)}
+.stat-mint .num{color:var(--mint)}
+.history-title{font-family:'Mitr',sans-serif;font-size:16px;font-weight:600;color:var(--text-muted);letter-spacing:.3px;margin-bottom:12px}
+.hist-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px 18px;display:flex;align-items:center;gap:14px;margin-bottom:8px;cursor:pointer;transition:all .16s}
+.hist-item:hover{border-color:rgba(79,195,247,.3);background:var(--surface2)}
+.hist-emoji{font-size:26px}
+.hist-info{flex:1}
+.hist-info h4{font-size:15px;font-weight:700;margin-bottom:2px}
+.hist-info p{font-size:12px;color:var(--text-muted)}
+.hist-stars{font-size:16px;letter-spacing:2px}
+.no-score{text-align:center;padding:32px;color:var(--text-dim);font-size:14px}
+
+/* RESPONSIVE */
+@media(max-width:640px){
+  .build-layout{grid-template-columns:1fr}
+  .tools-panel{position:static}
+  .shapes-row{grid-template-columns:repeat(2,1fr)}
+  .nav-tab{padding:6px 10px;font-size:13px}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo">Flow<span>Kid</span> 🚀</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="gotoPage('learn')">📚 เรียนรู้</button>
+    <button class="nav-tab" onclick="gotoPage('missions')">🎯 โจทย์</button>
+    <button class="nav-tab" onclick="gotoPage('score')">🏆 คะแนน</button>
+  </div>
+  <div class="star-count">⭐ <span id="total-stars">0</span></div>
+</nav>
+
+<!-- ===== LEARN ===== -->
+<div id="page-learn" class="page active">
+  <div class="hero">
+    <div class="hero-badge">📖 บทเรียน</div>
+    <h1><em>Flowchart</em> คืออะไร?</h1>
+    <p>แผนภาพที่แสดงขั้นตอนการทำงาน ด้วยรูปทรงและลูกศร ทำให้เห็นภาพชัดว่าต้องทำอะไรก่อนหลัง</p>
+  </div>
+
+  <div class="shapes-row">
+    <div class="shape-tile">
+      <svg width="80" height="46"><rect x="2" y="2" width="76" height="42" rx="21" fill="rgba(79,195,247,.12)" stroke="#4FC3F7" stroke-width="2"/><text x="40" y="28" text-anchor="middle" font-size="13" fill="#4FC3F7" font-family="Sarabun" font-weight="700">เริ่ม/จบ</text></svg>
+      <h4>วงรี</h4>
+      <p>จุดเริ่มต้น และสิ้นสุด ของ Flowchart</p>
+    </div>
+    <div class="shape-tile">
+      <svg width="80" height="46"><rect x="2" y="2" width="76" height="42" rx="6" fill="rgba(105,240,174,.1)" stroke="#00897B" stroke-width="2"/><text x="40" y="28" text-anchor="middle" font-size="13" fill="#69F0AE" font-family="Sarabun" font-weight="700">กระทำ</text></svg>
+      <h4>สี่เหลี่ยม</h4>
+      <p>แสดงขั้นตอน หรือการกระทำ</p>
+    </div>
+    <div class="shape-tile">
+      <svg width="80" height="54"><polygon points="40,3 77,27 40,51 3,27" fill="rgba(255,213,79,.1)" stroke="#F57F17" stroke-width="2"/><text x="40" y="31" text-anchor="middle" font-size="12" fill="#FFD54F" font-family="Sarabun" font-weight="700">ถาม?</text></svg>
+      <h4>ข้าวหลามตัด</h4>
+      <p>ถามคำถาม ใช่/ไม่ใช่ แยกทาง</p>
+    </div>
+    <div class="shape-tile">
+      <svg width="80" height="46">
+        <defs><marker id="al" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#8FA3BC"/></marker></defs>
+        <line x1="8" y1="23" x2="68" y2="23" stroke="#8FA3BC" stroke-width="2.5" stroke-dasharray="0" marker-end="url(#al)"/>
+      </svg>
+      <h4>ลูกศร</h4>
+      <p>เชื่อมกล่อง บอกทิศทางขั้นตอน</p>
+    </div>
+  </div>
+
+  <div class="example-card">
+    <h3>✨ ตัวอย่าง: แปรงฟัน</h3>
+    <div class="flow-demo">
+      <div class="fd-oval">เริ่มต้น</div>
+      <div class="fd-arrow">→</div>
+      <div class="fd-rect">หยิบแปรง</div>
+      <div class="fd-arrow">→</div>
+      <div class="fd-rect">ใส่ยาสีฟัน</div>
+      <div class="fd-arrow">→</div>
+      <div class="fd-rect">แปรงฟัน</div>
+      <div class="fd-arrow">→</div>
+      <div class="fd-rect">บ้วนปาก</div>
+      <div class="fd-arrow">→</div>
+      <div class="fd-oval">สิ้นสุด</div>
+    </div>
+  </div>
+
+  <div style="text-align:center">
+    <button class="cta-btn primary" onclick="gotoPage('missions')">ลองทำโจทย์เลย! 🚀</button>
+  </div>
+</div>
+
+<!-- ===== MISSIONS ===== -->
+<div id="page-missions" class="page">
+  <div class="missions-hero">
+    <div class="missions-hero-text" style="flex:1">
+      <h2>เลือกโจทย์ที่ชอบ</h2>
+      <p>วาด Flowchart ขั้นตอนในชีวิตประจำวัน เก็บดาวให้ครบทุกด่าน!</p>
+    </div>
+    <div class="progress-ring-wrap">
+      <svg width="72" height="72" style="transform:rotate(-90deg)">
+        <circle cx="36" cy="36" r="28" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="6"/>
+        <circle cx="36" cy="36" r="28" fill="none" stroke="#4FC3F7" stroke-width="6" stroke-linecap="round"
+          stroke-dasharray="175.9" id="ring-progress" stroke-dashoffset="175.9"/>
+      </svg>
+      <div class="progress-label" id="ring-label">0%</div>
+    </div>
+  </div>
+  <div class="mission-grid" id="mission-grid"></div>
+</div>
+
+<!-- ===== BUILD ===== -->
+<div id="page-build" class="page">
+  <div class="build-header">
+    <button onclick="gotoPage('missions')" style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-pill);padding:7px 14px;color:var(--text-muted);font-size:13px;cursor:pointer;font-family:Sarabun,sans-serif">← กลับ</button>
+    <div class="build-title" id="build-title">สร้าง Flowchart</div>
+  </div>
+
+  <div class="build-layout">
+    <div class="tools-panel">
+      <div class="tools-section">
+        <div class="tools-label">โหมด</div>
+        <button class="tool-btn active" id="mode-add" onclick="setMode('add')"><span class="icon">➕</span>เพิ่มกล่อง</button>
+        <button class="tool-btn" id="mode-connect" onclick="setMode('connect')"><span class="icon">🔗</span>ลากลูกศร</button>
+        <button class="tool-btn" id="mode-move" onclick="setMode('move')"><span class="icon">✋</span>ย้ายกล่อง</button>
+        <button class="tool-btn" id="mode-label" onclick="setMode('label')"><span class="icon">✏️</span>แก้ข้อความ</button>
+        <button class="tool-btn" id="mode-delete" onclick="setMode('delete')"><span class="icon">🗑</span>ลบ</button>
+      </div>
+
+      <div class="tools-section" id="shape-section">
+        <div class="tools-label">รูปทรง</div>
+        <div class="shape-picks">
+          <div class="sp sel-oval" id="sp-oval" onclick="selectShape('oval')">
+            <svg width="24" height="16"><rect x="1" y="1" width="22" height="14" rx="7" fill="rgba(79,195,247,.2)" stroke="#4FC3F7" stroke-width="1.5"/></svg>
+            วงรี
+          </div>
+          <div class="sp" id="sp-rect" onclick="selectShape('rect')">
+            <svg width="24" height="16"><rect x="1" y="1" width="22" height="14" rx="3" fill="rgba(105,240,174,.15)" stroke="#00897B" stroke-width="1.5"/></svg>
+            สี่เหลี่ยม
+          </div>
+          <div class="sp" id="sp-diamond" onclick="selectShape('diamond')">
+            <svg width="24" height="18"><polygon points="12,1 23,9 12,17 1,9" fill="rgba(255,213,79,.15)" stroke="#F57F17" stroke-width="1.5"/></svg>
+            ข้าวหลามตัด
+          </div>
+        </div>
+      </div>
+
+      <div class="tools-section">
+        <div class="tools-label">การกระทำ</div>
+        <div class="action-btns">
+          <button class="ab ab-undo" onclick="undoLast()">↩ เลิกทำ</button>
+          <button class="ab ab-hint" onclick="showHint()">💡 ดูตัวอย่าง</button>
+          <button class="ab ab-clear" onclick="clearAll()">🗑 ล้างทั้งหมด</button>
+          <button class="ab ab-check" onclick="checkAnswer()">✅ ตรวจคำตอบ</button>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="canvas-shell">
+        <div class="canvas-bar">
+          <span id="mode-tag" class="canvas-hint-tag">โหมด: เพิ่มกล่อง</span>
+          <span id="node-count-tag" class="canvas-hint-tag">กล่อง: 0</span>
+          <span id="arrow-count-tag" class="canvas-hint-tag">ลูกศร: 0</span>
+        </div>
+        <div class="canvas-area" id="canvas" onclick="canvasClick(event)">
+          <svg class="canvas-svg" id="svg-layer">
+            <defs>
+              <marker id="arr" markerWidth="9" markerHeight="9" refX="8" refY="3.5" orient="auto">
+                <path d="M0,0 L9,3.5 L0,7 Z" fill="#8FA3BC"/>
+              </marker>
+              <marker id="arr-conn" markerWidth="9" markerHeight="9" refX="8" refY="3.5" orient="auto">
+                <path d="M0,0 L9,3.5 L0,7 Z" fill="#69F0AE"/>
+              </marker>
+            </defs>
+          </svg>
+          <div class="canvas-empty" id="canvas-empty">
+            <div class="big">✏️</div>
+            <p>คลิกบนพื้นที่นี้เพื่อวางกล่อง</p>
+            <small>ดับเบิ้ลคลิกกล่อง เพื่อพิมพ์ข้อความ</small>
+          </div>
+        </div>
+      </div>
+      <div class="result-banner" id="result-box"></div>
+      <div class="hint-banner" id="hint-box"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SCORE ===== -->
+<div id="page-score" class="page">
+  <div class="score-hero">
+    <h2>🏆 คะแนนของฉัน</h2>
+    <p>เก็บดาวให้ครบทุกด่านนะ!</p>
+  </div>
+  <div class="stat-row">
+    <div class="stat-box stat-sky"><div class="num" id="stat-done">0</div><div class="lbl">โจทย์ที่ทำแล้ว</div></div>
+    <div class="stat-box stat-sun"><div class="num" id="stat-stars">0</div><div class="lbl">ดาวทั้งหมด</div></div>
+    <div class="stat-box stat-mint"><div class="num" id="stat-max">18</div><div class="lbl">ดาวสูงสุด</div></div>
+  </div>
+  <div class="history-title">ประวัติโจทย์</div>
+  <div id="history-list"></div>
+</div>
+
+<!-- WIN MODAL -->
+<div class="modal-bg" id="win-modal">
+  <div class="modal">
+    <div class="confetti" id="confetti"></div>
+    <div class="modal-stars" id="modal-stars">⭐⭐⭐</div>
+    <h2 id="modal-title">สุดยอด!</h2>
+    <p id="modal-msg">Flowchart ของคุณสมบูรณ์แบบมาก!</p>
+    <div class="modal-btns">
+      <button class="mbtn mbtn-primary" onclick="closeModal();gotoPage('missions')">ทำโจทย์ต่อ →</button>
+      <button class="mbtn mbtn-sec" onclick="closeModal()">ดู Flowchart</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const MISSIONS=[
+  {id:0,emoji:"🪥",title:"แปรงฟัน",desc:"วาดขั้นตอนการแปรงฟันตั้งแต่เริ่มต้นจนสิ้นสุด",diff:"easy",minNodes:4,minArrows:3,hint:"เริ่มต้น → หยิบแปรงสีฟัน → ใส่ยาสีฟัน → แปรงฟัน 2 นาที → บ้วนปาก → สิ้นสุด"},
+  {id:1,emoji:"🍽️",title:"ล้างจาน",desc:"วาดขั้นตอนการล้างจานให้สะอาด",diff:"easy",minNodes:4,minArrows:3,hint:"เริ่มต้น → เปิดน้ำ → ใส่น้ำยา → ถูจาน → ล้างน้ำออก → สิ้นสุด"},
+  {id:2,emoji:"👕",title:"ใส่เสื้อผ้า",desc:"วาดขั้นตอนการแต่งตัวไปโรงเรียน",diff:"easy",minNodes:3,minArrows:2,hint:"เริ่มต้น → หยิบเสื้อผ้า → สวมเสื้อ → สวมกางเกง → สวมถุงเท้า → สิ้นสุด"},
+  {id:3,emoji:"🍚",title:"กินข้าว",desc:"วาดขั้นตอนการกินข้าวเที่ยง",diff:"medium",minNodes:4,minArrows:3,hint:"เริ่มต้น → ล้างมือ → ตักข้าว → กินข้าว → เก็บจาน → สิ้นสุด"},
+  {id:4,emoji:"🎒",title:"เตรียมกระเป๋า",desc:"วาดขั้นตอนเตรียมกระเป๋านักเรียน",diff:"medium",minNodes:4,minArrows:3,hint:"เริ่มต้น → ดูตารางเรียน → เก็บหนังสือ → ใส่อุปกรณ์ → ตรวจสอบ → สิ้นสุด"},
+  {id:5,emoji:"🌙",title:"เตรียมนอน",desc:"วาดขั้นตอนเตรียมตัวก่อนนอน",diff:"hard",minNodes:5,minArrows:4,hint:"เริ่มต้น → อาบน้ำ → แปรงฟัน → เปลี่ยนชุดนอน → จัดของ → ปิดไฟ → สิ้นสุด"},
+];
+
+let scores={},nodes=[],arrows=[],nextId=1,mode='add',selectedShape='oval';
+let connectFrom=null,dragging=null,dragOffX=0,dragOffY=0,currentMission=null,history=[];
+
+function loadScores(){try{scores=JSON.parse(localStorage.getItem('fk_v2')||'{}')}catch(e){scores={}}}
+function saveScores(){try{localStorage.setItem('fk_v2',JSON.stringify(scores))}catch(e){}}
+loadScores();
+function totalStars(){return Object.values(scores).reduce((a,b)=>a+(b||0),0)}
+function updateStarDisplay(){document.getElementById('total-stars').textContent=totalStars()}
+updateStarDisplay();
+
+function gotoPage(p){
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach((el,i)=>el.classList.toggle('active',['learn','missions','score'][i]===p));
+  document.getElementById('page-'+p).classList.add('active');
+  if(p==='missions')renderMissions();
+  if(p==='score')renderScore();
+  updateStarDisplay();
+}
+
+function renderMissions(){
+  const grid=document.getElementById('mission-grid');
+  grid.innerHTML='';
+  let done=0;
+  MISSIONS.forEach(m=>{
+    const s=scores[m.id]||0;
+    if(s>0)done++;
+    const card=document.createElement('div');
+    card.className='m-card '+m.diff+(s>0?' done':'');
+    const starsHtml=s>0?'⭐'.repeat(s)+'☆'.repeat(3-s):'☆☆☆';
+    const diffLabel={easy:'ง่าย',medium:'ปานกลาง',hard:'ยาก'}[m.diff];
+    card.innerHTML=`<span class="m-emoji">${m.emoji}</span><h3>${m.title}</h3><p>${m.desc}</p>
+      <div class="m-footer">
+        <span class="diff-tag diff-${m.diff}">${diffLabel}</span>
+        ${s>0?`<span class="m-done-check">✓</span>`:''}
+        <span class="m-stars" style="margin-left:auto">${starsHtml}</span>
+      </div>`;
+    card.onclick=()=>startMission(m.id);
+    grid.appendChild(card);
+  });
+  const pct=Math.round(done/MISSIONS.length*100);
+  const circum=175.9;
+  document.getElementById('ring-progress').style.strokeDashoffset=circum-(circum*pct/100);
+  document.getElementById('ring-label').textContent=pct+'%';
+}
+
+function startMission(id){
+  currentMission=MISSIONS.find(m=>m.id===id);
+  clearAll();
+  document.getElementById('build-title').textContent=currentMission.emoji+' '+currentMission.title+': '+currentMission.desc;
+  document.getElementById('hint-box').style.display='none';
+  document.getElementById('result-box').style.display='none';
+  gotoPage('build');
+}
+
+function setMode(m){
+  mode=m;
+  ['add','connect','move','label','delete'].forEach(x=>{
+    const el=document.getElementById('mode-'+x);
+    if(el)el.classList.toggle('active',x===m);
+  });
+  const modeNames={add:'เพิ่มกล่อง',connect:'ลากลูกศร',move:'ย้ายกล่อง',label:'แก้ข้อความ',delete:'ลบ'};
+  document.getElementById('mode-tag').textContent='โหมด: '+modeNames[m];
+  document.getElementById('shape-section').style.display=m==='add'?'':'none';
+  const c=document.getElementById('canvas');
+  c.style.cursor=m==='move'?'move':m==='delete'?'not-allowed':'crosshair';
+  if(m!=='connect'){connectFrom=null;nodes.forEach(n=>{if(n.el)n.el.classList.remove('conn-src','selected')});}
+}
+
+function selectShape(s){
+  selectedShape=s;
+  ['oval','rect','diamond'].forEach(x=>{
+    const el=document.getElementById('sp-'+x);
+    el.className='sp'+(s===x?' sel-'+x:'');
+  });
+}
+
+function canvasClick(e){
+  if(!e.target.closest('#canvas')||e.target.closest('.node'))return;
+  if(mode!=='add')return;
+  const r=document.getElementById('canvas').getBoundingClientRect();
+  const x=e.clientX-r.left-65,y=e.clientY-r.top-28;
+  addNode(selectedShape,Math.max(4,x),Math.max(4,y),'');
+  document.getElementById('canvas-empty').style.display='none';
+}
+
+function addNode(type,x,y,label){
+  const id=nextId++;
+  const def={oval:'เริ่มต้น',rect:'ขั้นตอน',diamond:'คำถาม?'}[type];
+  const n={id,type,x,y,label:label||def};
+  nodes.push(n);
+  history.push({type:'add-node',id});
+  renderNode(n);
+  updateCountTags();
+  return n;
+}
+
+function renderNode(n){
+  const canvas=document.getElementById('canvas');
+  let el=document.createElement('div');
+  el.dataset.id=n.id;
+  el.style.left=n.x+'px';el.style.top=n.y+'px';
+  if(n.type==='diamond'){
+    el.className='node diamond-wrap';
+    el.innerHTML=`<svg class="diamond-svg" viewBox="0 0 140 84"><defs><filter id="dg"><feGaussianBlur stdDeviation="3" result="b"/><feComposite in="SourceGraphic" in2="b" operator="over"/></filter></defs><polygon points="70,4 136,42 70,80 4,42" fill="rgba(255,213,79,.12)" stroke="#F57F17" stroke-width="2"/></svg><div class="diamond-label">${n.label}</div>`;
+  } else {
+    el.className='node '+n.type;
+    el.textContent=n.label;
+  }
+  el.addEventListener('click',ev=>{ev.stopPropagation();nodeClick(n.id,ev,el);});
+  el.addEventListener('dblclick',ev=>{ev.stopPropagation();editLabel(n.id,el);});
+  el.addEventListener('mousedown',ev=>{if(mode==='move')startDrag(n.id,ev,el);});
+  canvas.appendChild(el);
+  n.el=el;
+}
+
+function nodeClick(id,ev,el){
+  if(mode==='delete'){deleteNode(id);return;}
+  if(mode==='label'){editLabel(id,el);return;}
+  if(mode==='connect'){
+    if(!connectFrom){
+      connectFrom=id;
+      nodes.forEach(n=>{if(n.el)n.el.classList.remove('conn-src');});
+      el.classList.add('conn-src');
+    } else if(connectFrom!==id){
+      if(!arrows.find(a=>a.from===connectFrom&&a.to===id)){
+        arrows.push({from:connectFrom,to:id});
+        history.push({type:'add-arrow',from:connectFrom,to:id});
+      }
+      nodes.forEach(n=>{if(n.el)n.el.classList.remove('conn-src');});
+      connectFrom=null;
+      drawArrows();
+      updateCountTags();
+    }
+  }
+}
+
+function editLabel(id,el){
+  const n=nodes.find(x=>x.id===id);if(!n)return;
+  const canvas=document.getElementById('canvas');
+  const inp=document.createElement('input');
+  inp.type='text';inp.className='label-inp';
+  inp.value=n.label;
+  inp.style.left=n.x+'px';inp.style.top=(n.y+(n.type==='diamond'?88:50))+'px';
+  inp.placeholder='พิมพ์ข้อความ...';
+  canvas.appendChild(inp);inp.focus();inp.select();
+  const commit=()=>{
+    if(inp.value.trim())setNodeLabel(id,inp.value.trim(),el);
+    if(canvas.contains(inp))canvas.removeChild(inp);
+  };
+  inp.addEventListener('keydown',ev=>{if(ev.key==='Enter')commit();if(ev.key==='Escape'&&canvas.contains(inp))canvas.removeChild(inp);});
+  inp.addEventListener('blur',commit);
+}
+
+function setNodeLabel(id,txt,el){
+  const n=nodes.find(x=>x.id===id);if(!n)return;
+  n.label=txt;
+  if(n.type==='diamond')el.querySelector('.diamond-label').textContent=txt;
+  else el.textContent=txt;
+}
+
+function deleteNode(id){
+  const n=nodes.find(x=>x.id===id);
+  if(n&&n.el&&document.getElementById('canvas').contains(n.el))n.el.remove();
+  nodes=nodes.filter(x=>x.id!==id);
+  arrows=arrows.filter(a=>a.from!==id&&a.to!==id);
+  drawArrows();updateCountTags();
+}
+
+function startDrag(id,ev,el){
+  const n=nodes.find(x=>x.id===id);if(!n)return;
+  dragging=n;
+  const r=el.getBoundingClientRect();
+  dragOffX=ev.clientX-r.left;dragOffY=ev.clientY-r.top;
+  document.addEventListener('mousemove',onDrag);
+  document.addEventListener('mouseup',endDrag);
+  ev.preventDefault();
+}
+function onDrag(ev){
+  if(!dragging)return;
+  const c=document.getElementById('canvas'),r=c.getBoundingClientRect();
+  dragging.x=Math.max(0,Math.min(ev.clientX-r.left-dragOffX,r.width-140));
+  dragging.y=Math.max(0,Math.min(ev.clientY-r.top-dragOffY,r.height-90));
+  dragging.el.style.left=dragging.x+'px';dragging.el.style.top=dragging.y+'px';
+  drawArrows();
+}
+function endDrag(){
+  dragging=null;
+  document.removeEventListener('mousemove',onDrag);
+  document.removeEventListener('mouseup',endDrag);
+}
+
+function getNodeRect(n){
+  const w=n.type==='diamond'?140:130;
+  const h=n.type==='diamond'?84:46;
+  return{cx:n.x+w/2,cy:n.y+h/2,w,h};
+}
+
+// Compute the point where a line from (cx,cy) toward (tx,ty) exits the node boundary
+function edgePoint(rect,tx,ty){
+  const{cx,cy,w,h}=rect;
+  const dx=tx-cx,dy=ty-cy;
+  if(dx===0&&dy===0)return{x:cx,y:cy};
+  const hw=w/2-2,hh=h/2-2;
+  // clip to whichever edge is hit first
+  let t=Infinity;
+  if(dx!==0){const t1=hw/Math.abs(dx);if(t1<t)t=t1;}
+  if(dy!==0){const t2=hh/Math.abs(dy);if(t2<t)t=t2;}
+  return{x:cx+dx*t,y:cy+dy*t};
+}
+
+function drawArrows(){
+  const svg=document.getElementById('svg-layer');
+  Array.from(svg.querySelectorAll('.arrow-line')).forEach(e=>e.remove());
+  arrows.forEach(a=>{
+    const fn=nodes.find(x=>x.id===a.from),tn=nodes.find(x=>x.id===a.to);
+    if(!fn||!tn)return;
+    const fr=getNodeRect(fn),tr=getNodeRect(tn);
+    // start point = edge of source toward target center
+    const start=edgePoint(fr,tr.cx,tr.cy);
+    // end point = edge of target toward source center
+    const end=edgePoint(tr,fr.cx,fr.cy);
+    const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1',start.x);line.setAttribute('y1',start.y);
+    line.setAttribute('x2',end.x);line.setAttribute('y2',end.y);
+    line.setAttribute('stroke','#4a6580');line.setAttribute('stroke-width','2');
+    line.setAttribute('marker-end','url(#arr)');
+    line.classList.add('arrow-line');
+    svg.appendChild(line);
+  });
+}
+
+function updateCountTags(){
+  document.getElementById('node-count-tag').textContent='กล่อง: '+nodes.length;
+  document.getElementById('arrow-count-tag').textContent='ลูกศร: '+arrows.length;
+}
+
+function clearAll(){
+  const c=document.getElementById('canvas');
+  nodes.forEach(n=>{if(n.el&&c.contains(n.el))c.removeChild(n.el);});
+  nodes=[];arrows=[];nextId=1;connectFrom=null;history=[];
+  drawArrows();updateCountTags();
+  document.getElementById('canvas-empty').style.display='';
+  document.getElementById('result-box').style.display='none';
+  document.getElementById('hint-box').style.display='none';
+}
+
+function undoLast(){
+  const last=history.pop();if(!last)return;
+  if(last.type==='add-node')deleteNode(last.id);
+  if(last.type==='add-arrow'){
+    arrows=arrows.filter(a=>!(a.from===last.from&&a.to===last.to));
+    drawArrows();updateCountTags();
+  }
+}
+
+function showHint(){
+  if(!currentMission)return;
+  const hb=document.getElementById('hint-box');
+  hb.style.display='block';
+  hb.innerHTML='💡 <strong>ตัวอย่างคำตอบ:</strong> '+currentMission.hint+'<br><small style="opacity:.7">ดับเบิ้ลคลิกกล่อง หรือใช้โหมด "แก้ข้อความ" เพื่อพิมพ์ชื่อขั้นตอน</small>';
+}
+
+function checkAnswer(){
+  if(!currentMission)return;
+  const m=currentMission,rb=document.getElementById('result-box');
+  rb.className='result-banner';
+  if(nodes.length<m.minNodes){
+    rb.style.display='block';rb.className='result-banner rb-err';
+    rb.innerHTML='❌ ยังมีกล่องน้อยเกินไป! ต้องมีอย่างน้อย <strong>'+m.minNodes+' กล่อง</strong> (ตอนนี้มี '+nodes.length+')';return;
+  }
+  if(arrows.length<m.minArrows){
+    rb.style.display='block';rb.className='result-banner rb-err';
+    rb.innerHTML='❌ อย่าลืม <strong>ลากลูกศรเชื่อมกล่อง</strong> ด้วย! (ใช้โหมด 🔗 ลากลูกศร)';return;
+  }
+  if(!nodes.some(n=>n.type==='oval')){
+    rb.style.display='block';rb.className='result-banner rb-err';
+    rb.innerHTML='❌ ลืมใส่ <strong>วงรี "เริ่มต้น/สิ้นสุด"</strong>! Flowchart ต้องมีจุดเริ่มและจุดจบ';return;
+  }
+  if(!nodes.some(n=>n.type==='rect')){
+    rb.style.display='block';rb.className='result-banner rb-err';
+    rb.innerHTML='❌ ต้องมี <strong>กล่องสี่เหลี่ยม</strong> แสดงขั้นตอนด้วย!';return;
+  }
+  const stars=nodes.length>=m.minNodes+2?3:nodes.length>=m.minNodes+1?2:1;
+  scores[m.id]=Math.max(scores[m.id]||0,stars);
+  saveScores();updateStarDisplay();
+  showWinModal(stars);
+}
+
+function showWinModal(stars){
+  document.getElementById('modal-stars').textContent='⭐'.repeat(stars)+'☆'.repeat(3-stars);
+  document.getElementById('modal-title').textContent=stars===3?'สุดยอดมาก! 🎉':stars===2?'เก่งมาก! 👏':'ทำได้แล้ว! ✨';
+  document.getElementById('modal-msg').textContent=stars===3?'Flowchart ของคุณสมบูรณ์แบบ! ขั้นตอนครบถ้วนมาก':stars===2?'Flowchart ดีมาก! ลองเพิ่มรายละเอียดให้ครบกว่านี้เพื่อได้ 3 ดาว':'ผ่านแล้ว! ลองเพิ่มกล่องให้มากขึ้นเพื่อได้ดาวมากกว่านี้';
+  spawnConfetti();
+  document.getElementById('win-modal').classList.add('show');
+}
+
+function spawnConfetti(){
+  const con=document.getElementById('confetti');
+  con.innerHTML='';
+  const colors=['#4FC3F7','#69F0AE','#FFD54F','#F48FB1','#CE93D8','#FF8A65'];
+  for(let i=0;i<18;i++){
+    const d=document.createElement('div');
+    d.className='c-dot';
+    d.style.left=Math.random()*100+'%';
+    d.style.top='0';
+    d.style.background=colors[Math.floor(Math.random()*colors.length)];
+    d.style.animationDelay=Math.random()*.6+'s';
+    d.style.animationDuration=(.8+Math.random()*.8)+'s';
+    con.appendChild(d);
+  }
+}
+
+function closeModal(){document.getElementById('win-modal').classList.remove('show');}
+
+function renderScore(){
+  const done=Object.keys(scores).filter(k=>(scores[k]||0)>0).length;
+  const stars=totalStars();
+  document.getElementById('stat-done').textContent=done;
+  document.getElementById('stat-stars').textContent=stars;
+  document.getElementById('stat-max').textContent=MISSIONS.length*3;
+  const list=document.getElementById('history-list');
+  list.innerHTML='';
+  MISSIONS.forEach(m=>{
+    const s=scores[m.id]||0;
+    const row=document.createElement('div');
+    row.className='hist-item';
+    row.innerHTML=`<div class="hist-emoji">${m.emoji}</div>
+      <div class="hist-info"><h4>${m.title}</h4><p>${m.desc}</p></div>
+      <div class="hist-stars">${s>0?'⭐'.repeat(s)+'☆'.repeat(3-s):'☆☆☆'}</div>`;
+    row.onclick=()=>startMission(m.id);
+    list.appendChild(row);
+  });
+}
+
+setMode('add');
+</script>
+</body>
+</html>
